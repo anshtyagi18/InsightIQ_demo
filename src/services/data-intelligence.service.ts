@@ -1,5 +1,5 @@
 /**
- * Data Intelligence API Service for Insightia.
+ * Data Intelligence API Service for InsightIQ Analytics.
  * Connects frontend workspace with FastAPI Python backend engine.
  */
 

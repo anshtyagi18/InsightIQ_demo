@@ -21,7 +21,7 @@ export interface PageTransitionConfig {
 }
 
 export interface UIPreferences {
-  theme: 'dark';
+  theme: 'dark' | 'light';
   animations: boolean;
   reducedMotion: boolean;
   sidebarCollapsed: boolean;
@@ -38,9 +38,9 @@ class EnhancedUIService {
   private elementCache = new Map<string, HTMLElement>();
   private animationTimeouts = new Set<number>();
 
-  // Default UI preferences - always dark mode
+  // Default UI preferences
   private defaultPreferences: UIPreferences = {
-    theme: 'dark',
+    theme: (typeof window !== 'undefined' && localStorage.getItem('theme') === 'light' ? 'light' : 'dark') as 'dark' | 'light',
     animations: true,
     reducedMotion: false,
     sidebarCollapsed: false,
@@ -101,8 +101,8 @@ class EnhancedUIService {
       const saved = await dbStorage.getItem('ui-preferences');
       if (saved) {
         const parsed = typeof saved === 'string' ? JSON.parse(saved) : saved;
-        // Force theme to be dark
-        return { ...this.defaultPreferences, ...parsed, theme: 'dark' };
+        const currentTheme = (typeof window !== 'undefined' && localStorage.getItem('theme') === 'light') ? 'light' : (parsed.theme || 'dark');
+        return { ...this.defaultPreferences, ...parsed, theme: currentTheme };
       }
     } catch (error) {
       console.warn('Failed to load preferences from database:', error);
@@ -113,10 +113,10 @@ class EnhancedUIService {
     if (localPrefs) {
       try {
         const parsed = JSON.parse(localPrefs);
-        // Migrate to database (debounced) and force dark theme
-        const darkModePrefs = { ...parsed, theme: 'dark' };
-        this.debouncedSaveUserPreferences(darkModePrefs);
-        return { ...this.defaultPreferences, ...darkModePrefs };
+        const currentTheme = (typeof window !== 'undefined' && localStorage.getItem('theme') === 'light') ? 'light' : (parsed.theme || 'dark');
+        const userPrefs = { ...parsed, theme: currentTheme };
+        this.debouncedSaveUserPreferences(userPrefs);
+        return { ...this.defaultPreferences, ...userPrefs };
       } catch (error) {
         console.warn('Failed to parse local preferences:', error);
       }
@@ -135,15 +135,11 @@ class EnhancedUIService {
     
     this.saveDebounceTimer = window.setTimeout(async () => {
       try {
-        // Force theme to dark before saving
-        const darkModePrefs = { ...preferences, theme: 'dark' as const };
-        await dbStorage.setItem('ui-preferences', JSON.stringify(darkModePrefs));
-        console.log('✅ UI preferences saved to database (forced dark mode)');
+        await dbStorage.setItem('ui-preferences', JSON.stringify(preferences));
       } catch (error) {
         console.warn('⚠️ Failed to save preferences to database:', error);
         // Fallback to localStorage
-        const darkModePrefs = { ...preferences, theme: 'dark' as const };
-        localStorage.setItem('ui-preferences', JSON.stringify(darkModePrefs));
+        localStorage.setItem('ui-preferences', JSON.stringify(preferences));
       }
     }, 500); // 500ms debounce
   }
@@ -163,9 +159,15 @@ class EnhancedUIService {
 
     // Batch DOM updates for better performance
     requestAnimationFrame(() => {
-      // Always apply dark theme
-      root.setAttribute('data-theme', 'dark');
-      root.classList.add('dark');
+      if (preferences.theme === 'light') {
+        root.setAttribute('data-theme', 'light');
+        root.classList.remove('dark');
+        root.classList.add('light');
+      } else {
+        root.setAttribute('data-theme', 'dark');
+        root.classList.remove('light');
+        root.classList.add('dark');
+      }
       
       // Apply density
       root.setAttribute('data-density', preferences.density);
@@ -186,8 +188,8 @@ class EnhancedUIService {
       }
     });
 
-    // Store current preferences (debounced) with forced dark theme
-    this.debouncedSaveUserPreferences({ ...preferences, theme: 'dark' });
+    // Store current preferences (debounced)
+    this.debouncedSaveUserPreferences({ ...preferences });
   }
 
   /**

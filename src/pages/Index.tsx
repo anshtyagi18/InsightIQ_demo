@@ -96,7 +96,7 @@ export default function Index() {
   if (getPageId() === "datasets" || location.pathname === "/workspace" || location.pathname === "/studio") {
     return (
       <div className="h-screen w-screen overflow-hidden bg-[#09090b]">
-        <Suspense fallback={<ComponentLoadingFallback text="Loading Insightia Studio..." height="100vh" />}>
+        <Suspense fallback={<ComponentLoadingFallback text="Loading InsightIQ Analytics Studio..." height="100vh" />}>
           <InsightiaStudio />
         </Suspense>
       </div>

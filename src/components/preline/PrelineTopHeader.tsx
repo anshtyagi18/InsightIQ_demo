@@ -37,7 +37,7 @@ export const PrelineTopHeader: React.FC<PrelineTopHeaderProps> = ({
       <div className="flex flex-col">
         <div className="flex items-center gap-2">
           <span className="text-sm font-bold text-zinc-100 tracking-tight">
-            Insightia Analytics Dashboard
+            InsightIQ Analytics Dashboard
           </span>
           <button 
             className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 bg-[#141418] border border-[#27272a] px-2 py-0.5 rounded opacity-40 cursor-not-allowed pointer-events-none select-none"
@@ -49,7 +49,7 @@ export const PrelineTopHeader: React.FC<PrelineTopHeaderProps> = ({
         </div>
 
         <nav className="flex items-center gap-1.5 text-[11px] text-zinc-500 mt-0.5">
-          <span>Insightia</span>
+          <span>InsightIQ Analytics</span>
           <span>&gt;</span>
           <span>Analytics &amp; Intelligence</span>
           <span>&gt;</span>
@@ -108,13 +108,13 @@ export const PrelineTopHeader: React.FC<PrelineTopHeaderProps> = ({
           <span className="text-[9px] uppercase px-1 py-0.2 rounded bg-zinc-800 text-zinc-400 font-mono">Soon</span>
         </div>
 
-        {/* Mode Toggle Button (Active & functional) */}
+        {/* Mode Toggle Button (Active & functional: Day / Night mode) */}
         <button
           onClick={onToggleDarkMode}
           className="p-1.5 text-zinc-400 hover:text-zinc-100 rounded-md hover:bg-[#18181d] border border-transparent hover:border-[#27272a] transition-colors cursor-pointer"
-          title="Toggle Light/Dark Theme"
+          title={isDarkMode ? "Switch to Day Mode (Light Theme)" : "Switch to Night Mode (Dark Theme)"}
         >
-          {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+          {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-400" />}
         </button>
 
         {/* Primary CTA Button: Upload Dataset */}

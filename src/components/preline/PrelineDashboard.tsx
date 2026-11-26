@@ -83,9 +83,50 @@ export const PrelineDashboard: React.FC = () => {
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
   const [activeSegment, setActiveSegment] = useState(0);
   const [isCopilotOpen, setIsCopilotOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(true);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
+
+  // Day & Night Theme State (read from localStorage, default dark)
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('theme');
+      if (saved !== null) {
+        return saved === 'dark';
+      }
+      return document.documentElement.classList.contains('dark') || true;
+    }
+    return true;
+  });
+
+  // Apply theme to document element
+  const applyThemeToDOM = useCallback((dark: boolean) => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    if (dark) {
+      root.classList.add('dark');
+      root.classList.remove('light');
+      root.setAttribute('data-theme', 'dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      root.classList.remove('dark');
+      root.classList.add('light');
+      root.setAttribute('data-theme', 'light');
+      localStorage.setItem('theme', 'light');
+    }
+  }, []);
+
+  const handleToggleTheme = useCallback(() => {
+    setIsDarkMode(prev => {
+      const next = !prev;
+      applyThemeToDOM(next);
+      return next;
+    });
+  }, [applyThemeToDOM]);
+
+  // Synchronize on mount
+  useEffect(() => {
+    applyThemeToDOM(isDarkMode);
+  }, [isDarkMode, applyThemeToDOM]);
 
   // Backend Dataset & Profile States (Initialized with default sample so dashboard is never blank)
   const [profile, setProfile] = useState<DatasetProfile>(DEFAULT_FALLBACK_PROFILE);
@@ -213,12 +254,12 @@ export const PrelineDashboard: React.FC = () => {
 
   return (
     <div className="h-screen w-screen flex flex-col bg-[#09090b] text-zinc-100 overflow-hidden font-sans">
-      {/* 1. TOP HEADER - Pure Smooth Z-Black */}
+      {/* 1. TOP HEADER - Pure Smooth Z-Black / Crisp Light */}
       <PrelineTopHeader
         onUploadClick={() => setShowUploadModal(true)}
         onExportClick={() => setShowExportModal(true)}
         isDarkMode={isDarkMode}
-        onToggleDarkMode={() => setIsDarkMode(!isDarkMode)}
+        onToggleDarkMode={handleToggleTheme}
       />
 
       {/* 2. BODY WORKSPACE (Double Sidebar + Main Canvas) */}
@@ -476,7 +517,7 @@ export const PrelineDashboard: React.FC = () => {
             </>
           )}
 
-          {/* INSIGHTIA 3-PANEL STUDIO VIEW */}
+          {/* INSIGHTIQ ANALYTICS 3-PANEL STUDIO VIEW */}
           {activeView === 'workspace' && (
             <div className="w-full h-full -m-6 overflow-hidden">
               <InsightiaWorkspace />

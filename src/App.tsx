@@ -74,12 +74,12 @@ const AppContent = () => {
             </Suspense>
           } />
           <Route path="/workspace" element={
-            <Suspense fallback={<PageLoadingFallback text="Loading Insightia Studio..." />}>
+            <Suspense fallback={<PageLoadingFallback text="Loading InsightIQ Analytics Studio..." />}>
               <Index />
             </Suspense>
           } />
           <Route path="/studio" element={
-            <Suspense fallback={<PageLoadingFallback text="Loading Insightia Studio..." />}>
+            <Suspense fallback={<PageLoadingFallback text="Loading InsightIQ Analytics Studio..." />}>
               <Index />
             </Suspense>
           } />

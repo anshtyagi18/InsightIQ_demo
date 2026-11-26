@@ -59,3 +59,198 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* ==========================================================================
+   DAY / LIGHT MODE THEME OVERRIDES (when html has .light or not .dark)
+   ========================================================================== */
+html.light,
+html:not(.dark) {
+  --background: 210 40% 98%;
+  --foreground: 222.2 84% 4.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --primary: 221.2 83.2% 53.3%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 210 40% 96.1%;
+  --accent-foreground: 222.2 47.4% 11.2%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 221.2 83.2% 53.3%;
+}
+
+html.light body,
+html:not(.dark) body {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+/* Day Mode Canvas & Background Overrides */
+html.light .bg-\[\#09090b\],
+html:not(.dark) .bg-\[\#09090b\] {
+  background-color: #f8fafc !important;
+}
+
+html.light .bg-\[\#0c0c0e\],
+html:not(.dark) .bg-\[\#0c0c0e\] {
+  background-color: #ffffff !important;
+}
+
+html.light .bg-\[\#0e0e11\],
+html:not(.dark) .bg-\[\#0e0e11\] {
+  background-color: #ffffff !important;
+}
+
+html.light .bg-\[\#0d0d10\],
+html:not(.dark) .bg-\[\#0d0d10\] {
+  background-color: #ffffff !important;
+}
+
+html.light .bg-\[\#121215\],
+html.light .bg-\[\#121216\],
+html:not(.dark) .bg-\[\#121215\],
+html:not(.dark) .bg-\[\#121216\] {
+  background-color: #f1f5f9 !important;
+}
+
+html.light .bg-\[\#141418\],
+html:not(.dark) .bg-\[\#141418\] {
+  background-color: #f8fafc !important;
+}
+
+html.light .bg-\[\#18181b\],
+html.light .bg-\[\#18181d\],
+html:not(.dark) .bg-\[\#18181b\],
+html:not(.dark) .bg-\[\#18181d\] {
+  background-color: #e2e8f0 !important;
+}
+
+html.light .bg-\[\#22222a\],
+html:not(.dark) .bg-\[\#22222a\] {
+  background-color: #e2e8f0 !important;
+}
+
+html.light .bg-\[\#1b1b22\],
+html:not(.dark) .bg-\[\#1b1b22\] {
+  background-color: #e0e7ff !important;
+}
+
+html.light .bg-zinc-950,
+html:not(.dark) .bg-zinc-950 {
+  background-color: #ffffff !important;
+}
+
+html.light .bg-zinc-900,
+html:not(.dark) .bg-zinc-900 {
+  background-color: #f1f5f9 !important;
+}
+
+html.light .bg-zinc-850,
+html:not(.dark) .bg-zinc-850 {
+  background-color: #f8fafc !important;
+}
+
+html.light .bg-zinc-800,
+html:not(.dark) .bg-zinc-800 {
+  background-color: #e2e8f0 !important;
+}
+
+/* Hover States in Day Mode */
+html.light .hover\:bg-\[\#121216\]:hover,
+html:not(.dark) .hover\:bg-\[\#121216\]:hover,
+html.light .hover\:bg-\[\#141418\]:hover,
+html:not(.dark) .hover\:bg-\[\#141418\]:hover,
+html.light .hover\:bg-\[\#18181b\]:hover,
+html:not(.dark) .hover\:bg-\[\#18181b\]:hover,
+html.light .hover\:bg-\[\#18181d\]:hover,
+html:not(.dark) .hover\:bg-\[\#18181d\]:hover {
+  background-color: #f1f5f9 !important;
+}
+
+/* Border & Divider Overrides in Day Mode */
+html.light .border-\[\#27272a\],
+html.light .border-\[\#27272a\]\/60,
+html:not(.dark) .border-\[\#27272a\],
+html:not(.dark) .border-\[\#27272a\]\/60 {
+  border-color: #e2e8f0 !important;
+}
+
+html.light .divide-\[\#27272a\] > :not([hidden]) ~ :not([hidden]),
+html:not(.dark) .divide-\[\#27272a\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2e8f0 !important;
+}
+
+html.light .border-zinc-800,
+html.light .border-zinc-700,
+html.light .border-zinc-700\/60,
+html:not(.dark) .border-zinc-800,
+html:not(.dark) .border-zinc-700,
+html:not(.dark) .border-zinc-700\/60 {
+  border-color: #e2e8f0 !important;
+}
+
+/* Typography & Contrast in Day Mode */
+html.light .text-zinc-100,
+html:not(.dark) .text-zinc-100 {
+  color: #0f172a !important;
+}
+
+html.light .text-zinc-200,
+html:not(.dark) .text-zinc-200 {
+  color: #1e293b !important;
+}
+
+html.light .text-zinc-300,
+html:not(.dark) .text-zinc-300 {
+  color: #334155 !important;
+}
+
+html.light .text-zinc-400,
+html:not(.dark) .text-zinc-400 {
+  color: #64748b !important;
+}
+
+html.light .text-zinc-500,
+html:not(.dark) .text-zinc-500 {
+  color: #94a3b8 !important;
+}
+
+/* World Map Inactive Continents */
+html.light .map-base-continent path,
+html:not(.dark) .map-base-continent path {
+  fill: #e2e8f0 !important;
+  stroke: #cbd5e1 !important;
+}
+
+/* Recharts Grid & Tooltip in Day Mode */
+html.light .recharts-cartesian-grid line,
+html:not(.dark) .recharts-cartesian-grid line {
+  stroke: #e2e8f0 !important;
+}
+
+html.light .recharts-text,
+html:not(.dark) .recharts-text {
+  fill: #64748b !important;
+}
+
+/* Custom Scrollbars in Day Mode */
+html.light ::-webkit-scrollbar-track,
+html:not(.dark) ::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+html.light ::-webkit-scrollbar-thumb,
+html:not(.dark) ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+html.light ::-webkit-scrollbar-thumb:hover,
+html:not(.dark) ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

@@ -31,8 +31,8 @@ export const PrelineWorldMap: React.FC<PrelineWorldMapProps> = ({
           </filter>
         </defs>
 
-        {/* --- INACTIVE BASE CONTINENTS (Dark Graphite #1e2026 with #2c303a borders) --- */}
-        <g fill="#1e2026" stroke="#2c303a" strokeWidth="0.8" className="transition-colors">
+        {/* --- INACTIVE BASE CONTINENTS (Dark Graphite in Night Mode, Soft Slate in Day Mode) --- */}
+        <g fill="#1e2026" stroke="#2c303a" strokeWidth="0.8" className="map-base-continent transition-colors">
           {/* North America (Canada & Northern lands) */}
           <path d="M120 70 L260 50 L340 70 L300 120 L230 140 L160 110 Z" />
           <path d="M140 100 L240 100 L260 150 L190 170 L130 140 Z" />

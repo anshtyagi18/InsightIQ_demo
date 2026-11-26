@@ -1,5 +1,5 @@
 /**
- * Left Rail Component for Insightia.
+ * Left Rail Component for InsightIQ Analytics.
  * Schema inspector, Health score indicator, One-click & manual cleaning triggers,
  * Cleaning audit log, and Multi-format export toolbar.
  */
@@ -96,7 +96,7 @@ export const LeftRail: React.FC<LeftRailProps> = ({
           <div className="w-6 h-6 rounded bg-indigo-600 flex items-center justify-center text-white font-bold text-xs shadow-sm">
             IQ
           </div>
-          <span className="font-semibold text-zinc-100 text-sm tracking-tight">Insightia</span>
+          <span className="font-semibold text-zinc-100 text-sm tracking-tight">InsightIQ Analytics</span>
           <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 font-semibold">PRO</span>
         </div>
         <span className="text-xs text-zinc-400 font-mono">v2.0</span>

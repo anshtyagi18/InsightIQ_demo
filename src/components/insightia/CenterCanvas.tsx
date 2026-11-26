@@ -1,5 +1,5 @@
 /**
- * Center Canvas Component for Insightia.
+ * Center Canvas Component for InsightIQ Analytics.
  * High-density executive layout: KPI metrics, sample dataset selector,
  * drag-and-drop file uploader, EDA charts, correlation heatmap, and TanStack data grid.
  */

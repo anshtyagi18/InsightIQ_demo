@@ -2,10 +2,11 @@ import { createContext, useContext, useState, useEffect, useCallback, useMemo, R
 import { dbStorage } from '../services/db-storage.service';
 import { enhancedUI, UIPreferences } from '../services/enhanced-ui.service';
 
-type Theme = 'dark';
+type Theme = 'dark' | 'light';
 
 interface ThemeContextType {
   theme: Theme;
+  toggleTheme: () => void;
   sidebarCollapsed: boolean;
   toggleSidebar: () => Promise<void>;
   isLoading: boolean;
@@ -16,7 +17,15 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme] = useState<Theme>('dark');
+  const [theme, setTheme] = useState<Theme>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+      return document.documentElement.classList.contains('light') ? 'light' : 'dark';
+    }
+    return 'dark';
+  });
+
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [preferences, setPreferences] = useState<UIPreferences>({
@@ -28,6 +37,32 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     fontSize: 'medium',
     contrast: 'normal'
   });
+
+  const toggleTheme = useCallback(() => {
+    setTheme(prevTheme => {
+      const nextTheme = prevTheme === 'dark' ? 'light' : 'dark';
+      const root = document.documentElement;
+      if (nextTheme === 'light') {
+        root.classList.remove('dark');
+        root.classList.add('light');
+        root.setAttribute('data-theme', 'light');
+        localStorage.setItem('theme', 'light');
+      } else {
+        root.classList.remove('light');
+        root.classList.add('dark');
+        root.setAttribute('data-theme', 'dark');
+        localStorage.setItem('theme', 'dark');
+      }
+
+      setPreferences(prev => {
+        const updated = { ...prev, theme: nextTheme };
+        enhancedUI.applyUIPreferences(updated).catch(() => {});
+        return updated;
+      });
+
+      return nextTheme;
+    });
+  }, []);
 
   const toggleSidebar = useCallback(async () => {
     try {
@@ -60,8 +95,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const updatePreferences = useCallback(async (newPrefs: Partial<UIPreferences>) => {
     try {
-      // Force theme to always be dark
-      const updatedPrefs = { ...newPrefs, theme: 'dark' as const };
+      const currentTheme = theme;
+      const updatedPrefs: UIPreferences = { ...preferences, ...newPrefs, theme: newPrefs.theme || currentTheme };
       
       // Use functional state update for better performance
       setPreferences(prev => {
@@ -84,7 +119,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.warn('⚠️ Failed to update preferences:', error);
     }
-  }, [sidebarCollapsed]);
+  }, [sidebarCollapsed, preferences, theme]);
 
   // Load saved preferences on component mount
   useEffect(() => {
@@ -98,88 +133,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         const loadedPrefs = await enhancedUI.initialize();
         
         if (isMounted) {
-          // Force theme to dark mode
-          const darkModePrefs = { ...loadedPrefs, theme: 'dark' as const };
-          setPreferences(darkModePrefs);
-          setSidebarCollapsed(darkModePrefs.sidebarCollapsed);
+          const currentTheme = (typeof window !== 'undefined' && localStorage.getItem('theme') === 'light') ? 'light' : (loadedPrefs.theme || 'dark');
+          const finalPrefs = { ...loadedPrefs, theme: currentTheme as Theme };
+          setPreferences(finalPrefs);
+          setTheme(currentTheme as Theme);
+          setSidebarCollapsed(finalPrefs.sidebarCollapsed);
           
-          console.log(`🎨 Loaded UI preferences (forced dark mode):`, darkModePrefs);
-          
-          // Legacy migration: check for old localStorage values
-          await migrateLegacyPreferences();
+          console.log(`🎨 Loaded UI preferences:`, finalPrefs);
         }
         
       } catch (error) {
         console.warn('⚠️ Failed to load preferences, using fallbacks:', error);
-        
-        if (isMounted) {
-          // Fallback to legacy localStorage loading
-          await loadLegacyPreferences();
-        }
       } finally {
         if (isMounted) {
           setIsLoading(false);
         }
-      }
-    };
-
-    const migrateLegacyPreferences = async () => {
-      try {
-        let needsMigration = false;
-        const updates: Partial<UIPreferences> = { theme: 'dark' }; // Force dark theme
-        
-        // Check for legacy sidebar preference
-        const legacySidebar = localStorage.getItem('sidebar-collapsed');
-        if (legacySidebar) {
-          const collapsed = JSON.parse(legacySidebar);
-          if (collapsed !== sidebarCollapsed) {
-            updates.sidebarCollapsed = collapsed;
-            needsMigration = true;
-          }
-        }
-        
-        // Always migrate to ensure dark theme is set
-        needsMigration = true;
-        
-        // If migration needed, update preferences and clear legacy data
-        if (needsMigration && isMounted) {
-          await updatePreferences(updates);
-          
-          // Clear migrated localStorage items
-          localStorage.removeItem('theme-preference');
-          localStorage.removeItem('sidebar-collapsed');
-          
-          console.log('🔄 Migrated legacy preferences to database (forced dark mode)');
-        }
-      } catch (error) {
-        console.warn('Migration failed:', error);
-      }
-    };
-
-    const loadLegacyPreferences = async () => {
-      try {
-        // Always set dark theme regardless of saved preference
-        if (isMounted) {
-          document.documentElement.setAttribute('data-theme', 'dark');
-          document.documentElement.classList.add('dark');
-        }
-        
-        // Load sidebar preference  
-        const savedSidebar = localStorage.getItem('sidebar-collapsed');
-        if (savedSidebar) {
-          try {
-            const collapsed = JSON.parse(savedSidebar);
-            if (isMounted) {
-              setSidebarCollapsed(collapsed);
-            }
-          } catch (error) {
-            console.warn('Failed to parse sidebar preference:', error);
-          }
-        }
-        
-        console.log('📱 Loaded legacy preferences with forced dark mode');
-      } catch (error) {
-        console.warn('Failed to load legacy preferences:', error);
       }
     };
 
@@ -188,23 +156,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => {
       isMounted = false;
     };
-  }, [updatePreferences, sidebarCollapsed]);
-
-  // Ensure dark theme is always applied
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', 'dark');
-    document.documentElement.classList.add('dark');
-  }, []);
+  }, [sidebarCollapsed]);
 
   // Memoized context value for performance optimization
   const contextValue = useMemo(() => ({
     theme,
+    toggleTheme,
     sidebarCollapsed,
     toggleSidebar,
     isLoading,
     preferences,
     updatePreferences
-  }), [theme, sidebarCollapsed, toggleSidebar, isLoading, preferences, updatePreferences]);
+  }), [theme, toggleTheme, sidebarCollapsed, toggleSidebar, isLoading, preferences, updatePreferences]);
 
   return (
     <ThemeContext.Provider value={contextValue}>

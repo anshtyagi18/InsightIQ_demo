@@ -1,5 +1,5 @@
 /**
- * High-Craft Enterprise Data Grid for Insightia.
+ * High-Craft Enterprise Data Grid for InsightIQ Analytics.
  * High-performance virtualized table with search, sorting, pagination,
  * and inline missing value / outlier highlighting.
  */

@@ -1,5 +1,5 @@
 /**
- * Multilingual & Hinglish AI Copilot Drawer for Insightia.
+ * Multilingual & Hinglish AI Copilot Drawer for InsightIQ Analytics.
  * Strictly Grounded: executes deterministic Pandas code in Python sandbox.
  * Returns humanized takeaway, verified figures, renderable interactive charts,
  * and executable Python source snippets.
@@ -71,7 +71,7 @@ export const CopilotRail: React.FC<CopilotRailProps> = ({
     {
       id: 'welcome',
       sender: 'assistant',
-      text: "Namaste! I am your Insightia Data Copilot. Ask me questions in **English**, **Hindi**, or **Hinglish**.\n\nEvery insight is grounded in deterministic Python execution with 0% math hallucination.",
+      text: "Namaste! I am your InsightIQ Analytics Data Copilot. Ask me questions in **English**, **Hindi**, or **Hinglish**.\n\nEvery insight is grounded in deterministic Python execution with 0% math hallucination.",
       timestamp: new Date().toLocaleTimeString()
     }
   ]);

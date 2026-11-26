@@ -1,5 +1,5 @@
 /**
- * Insightia Production-Ready 3-Panel Workspace.
+ * InsightIQ Analytics Production-Ready 3-Panel Workspace.
  * Clean, "no-slop" enterprise data analytics platform following Linear / Supabase dark design aesthetic.
  */
 

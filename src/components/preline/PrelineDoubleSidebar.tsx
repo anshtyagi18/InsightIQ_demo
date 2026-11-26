@@ -49,13 +49,14 @@ export const PrelineDoubleSidebar: React.FC<PrelineDoubleSidebarProps> = ({
     <div className="flex h-full select-none">
       {/* 1. SLIM ICON RAIL (64px) - Pure Smooth Z-Black */}
       <aside className="w-16 h-full bg-[#09090b] border-r border-[#27272a] flex flex-col items-center justify-between py-3.5 z-20">
-        {/* Top: Stylized Preline Logo */}
+        {/* Top: Stylized Logo - "I" for InsightIQ Analytics */}
         <div className="flex flex-col items-center gap-6">
           <div 
             onClick={() => onSelectView('overview')}
             className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-base shadow-sm cursor-pointer hover:bg-blue-500 transition-colors"
+            title="InsightIQ Analytics"
           >
-            <span className="font-serif">P</span>
+            <span className="font-sans font-black text-lg tracking-tight">I</span>
           </div>
 
           {/* Navigation Icons Stack */}
@@ -73,7 +74,7 @@ export const PrelineDoubleSidebar: React.FC<PrelineDoubleSidebarProps> = ({
               <Home className="w-5 h-5" />
             </button>
 
-            {/* 2. Insightia 3-Rail Studio */}
+            {/* 2. InsightIQ Analytics 3-Rail Studio */}
             <button
               onClick={() => onSelectView('workspace')}
               className={`p-2.5 rounded-xl transition-all ${
@@ -81,7 +82,7 @@ export const PrelineDoubleSidebar: React.FC<PrelineDoubleSidebarProps> = ({
                   ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-500/30'
                   : 'text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b]'
               }`}
-              title="Insightia Studio (3-Rail Workspace)"
+              title="InsightIQ Analytics Studio (3-Rail Workspace)"
             >
               <Layout className="w-5 h-5 text-indigo-400" />
             </button>
@@ -200,7 +201,7 @@ export const PrelineDoubleSidebar: React.FC<PrelineDoubleSidebarProps> = ({
             >
               <span className="flex items-center gap-1.5">
                 <Layout className="w-3.5 h-3.5 text-indigo-400" />
-                Insightia Studio
+                InsightIQ Studio
               </span>
               <span className="text-xs font-mono bg-indigo-950 text-indigo-300 border border-indigo-800/40 px-1.5 py-0.2 rounded font-semibold">
                 3-Rail
@@ -369,7 +370,7 @@ export const PrelineDoubleSidebar: React.FC<PrelineDoubleSidebarProps> = ({
               <span className="text-xs font-mono text-blue-400 font-bold">AI</span>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-bold text-zinc-100 truncate">Insightia Studio</p>
+              <p className="text-xs font-bold text-zinc-100 truncate">InsightIQ Studio</p>
               <p className="text-xs text-zinc-400 font-medium">FastAPI &amp; Pandas</p>
             </div>
           </div>

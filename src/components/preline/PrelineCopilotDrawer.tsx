@@ -65,7 +65,7 @@ export const PrelineCopilotDrawer: React.FC<PrelineCopilotDrawerProps> = ({
     {
       id: 'welcome',
       sender: 'assistant',
-      text: "Namaste! I am your Insightia AI Copilot. Ask questions about your dataset in **English**, **Hindi**, or **Hinglish**.\n\nEvery figure is verified by sandboxed Python execution on your DataFrame.",
+      text: "Namaste! I am your InsightIQ Analytics AI Copilot. Ask questions about your dataset in **English**, **Hindi**, or **Hinglish**.\n\nEvery figure is verified by sandboxed Python execution on your DataFrame.",
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
@@ -166,7 +166,7 @@ export const PrelineCopilotDrawer: React.FC<PrelineCopilotDrawerProps> = ({
         fallbackReply = "Dataset overview: Aapka active dataset verified hai. Sales & Revenue metrics dashboard analytics panel me updated hain. Average price ₹265.96 aur total estimated revenue ₹679,110 hai.";
         figures = { "Estimated Revenue": "$679,110", "Avg Price": "$265.96" };
       } else {
-        fallbackReply = `Aapka question receive hua: "${q}". Insightia Copilot active dataset ke context me statistics aur trends track kar raha hai. Aap "clean data", "fix missing values", ya "show summary" type karke live mutations trigger kar sakte hain.`;
+        fallbackReply = `Aapka question receive hua: "${q}". InsightIQ Analytics Copilot active dataset ke context me statistics aur trends track kar raha hai. Aap "clean data", "fix missing values", ya "show summary" type karke live mutations trigger kar sakte hain.`;
       }
 
       setMessages((prev) => [
