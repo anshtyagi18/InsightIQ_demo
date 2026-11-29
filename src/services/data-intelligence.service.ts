@@ -67,8 +67,10 @@ export interface DatasetProfile {
   total_cells: number;
   missing_cells: number;
   missing_rate: number;
+  missing_pct?: number;
   duplicate_rows: number;
   duplicate_rate: number;
+  duplicate_pct?: number;
   outlier_count: number;
   health_score: number;
   columns: ColumnProfile[];
