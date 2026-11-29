@@ -20,8 +20,58 @@ class Settings:
     # Database configuration (SQLite default)
     DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./insightiq.db")
     
-    # AI configuration (Gemini API)
+    # AI configuration - FreeLLMAPI Unified Router
+    FREELLMAPI_KEY: Optional[str] = os.getenv("FREELLMAPI_KEY") or os.getenv("FREELLMAPI_API_KEY")
+    FREELLMAPI_BASE_URL: str = os.getenv("FREELLMAPI_BASE_URL", "http://127.0.0.1:31415/v1")
+    FREELLMAPI_MODEL: str = os.getenv("FREELLMAPI_MODEL", "llama-3.3-70b")
+
+    # AI configuration (Gemini API Multi-Key Pool)
     GEMINI_API_KEY: Optional[str] = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    GEMINI_API_KEYS_RAW: Optional[str] = os.getenv("GEMINI_API_KEYS")
+
+    # AI configuration (Groq)
+    GROQ_API_KEY: Optional[str] = os.getenv("GROQ_API_KEY")
+
+    # AI configuration (OpenRouter)
+    OPENROUTER_API_KEY: Optional[str] = os.getenv("OPENROUTER_API_KEY")
+
+    # AI configuration (NVIDIA NIM)
+    NVIDIA_API_KEY: Optional[str] = os.getenv("NVIDIA_API_KEY")
+    NVIDIA_API_KEYS_RAW: Optional[str] = os.getenv("NVIDIA_API_KEYS")
+    NVIDIA_BASE_URL: str = os.getenv("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1")
+
+    # AI configuration (Ollama)
+    OLLAMA_API_KEY: Optional[str] = os.getenv("OLLAMA_API_KEY")
+    OLLAMA_BASE_URL: str = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+
+    @property
+    def gemini_keys_list(self) -> list:
+        """Get all configured Gemini API keys as a list."""
+        keys = []
+        if self.GEMINI_API_KEYS_RAW:
+            keys.extend([k.strip() for k in self.GEMINI_API_KEYS_RAW.split(",") if k.strip()])
+        # Also check indexed GEMINI_API_KEY_1..10
+        for i in range(1, 11):
+            val = os.getenv(f"GEMINI_API_KEY_{i}")
+            if val and val.strip() and val.strip() not in keys:
+                keys.append(val.strip())
+        if self.GEMINI_API_KEY and self.GEMINI_API_KEY.strip() not in keys:
+            keys.insert(0, self.GEMINI_API_KEY.strip())
+        return keys
+
+    @property
+    def nvidia_keys_list(self) -> list:
+        """Get all configured NVIDIA NIM API keys as a list."""
+        keys = []
+        if self.NVIDIA_API_KEYS_RAW:
+            keys.extend([k.strip() for k in self.NVIDIA_API_KEYS_RAW.split(",") if k.strip()])
+        for i in range(1, 6):
+            val = os.getenv(f"NVIDIA_API_KEY_{i}")
+            if val and val.strip() and val.strip() not in keys:
+                keys.append(val.strip())
+        if self.NVIDIA_API_KEY and self.NVIDIA_API_KEY.strip() not in keys:
+            keys.insert(0, self.NVIDIA_API_KEY.strip())
+        return keys
     
     # Local Storage configuration
     STORAGE_TYPE: str = "local"

@@ -310,6 +310,7 @@ if DASHBOARD_ROUTER_AVAILABLE:
 if EXPORT_ROUTER_AVAILABLE:
     app.include_router(export.router, prefix="/api/v1")  # Export functionality router with RBAC
 app.include_router(providers.router, prefix="/api/v1")  # Provider management router
+app.include_router(providers.router, prefix="/api")     # Direct /api/providers compatibility router
 app.include_router(chat.router, prefix="/api/v1")  # Conversational analytics chat router
 if COMPARISON_AVAILABLE:
     app.include_router(comparison.router, prefix="/api/v1")  # Intelligent comparison router for estimated vs actual analysis

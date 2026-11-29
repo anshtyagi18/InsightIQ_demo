@@ -2,76 +2,182 @@
   "providers": {
     "google": {
       "id": "google",
-      "name": "Google Gemini",
+      "name": "Google Gemini (6-Key Pool)",
       "base_url": "https://generativelanguage.googleapis.com/v1beta",
       "api_key_env": "GEMINI_API_KEY",
       "litellm_prefix": "gemini/",
-      "description": "Google's state-of-the-art Gemini models",
+      "description": "Google Gemini models with 6-key automatic rotation & load balancing",
+      "enabled": true,
+      "supports_streaming": true,
+      "rate_limit": {
+        "requests_per_minute": 360
+      },
+      "api_key_configured": true
+    },
+    "freellmapi": {
+      "id": "freellmapi",
+      "name": "FreeLLMAPI Unified Router",
+      "base_url": "http://127.0.0.1:31415/v1",
+      "api_key_env": "FREELLMAPI_KEY",
+      "litellm_prefix": "openai/",
+      "description": "Unified local and cloud LLM router (llama-3.3-70b)",
+      "enabled": true,
+      "supports_streaming": true,
+      "rate_limit": {
+        "requests_per_minute": 120
+      },
+      "api_key_configured": true
+    },
+    "groq": {
+      "id": "groq",
+      "name": "Groq Cloud",
+      "base_url": "https://api.groq.com/openai/v1",
+      "api_key_env": "GROQ_API_KEY",
+      "litellm_prefix": "groq/",
+      "description": "Ultra low-latency LPU inference (allam-2-7b, openai/gpt-oss-20b)",
       "enabled": true,
       "supports_streaming": true,
       "rate_limit": {
         "requests_per_minute": 60
       },
       "api_key_configured": true
+    },
+    "nvidia": {
+      "id": "nvidia",
+      "name": "NVIDIA NIM (2-Key Pool)",
+      "base_url": "https://integrate.api.nvidia.com/v1",
+      "api_key_env": "NVIDIA_API_KEY",
+      "litellm_prefix": "openai/",
+      "description": "NVIDIA NIM microservices with 2-key failover (minimax-m3.1, mistral-large)",
+      "enabled": true,
+      "supports_streaming": true,
+      "rate_limit": {
+        "requests_per_minute": 60
+      },
+      "api_key_configured": true
+    },
+    "openrouter": {
+      "id": "openrouter",
+      "name": "OpenRouter Free Tier",
+      "base_url": "https://openrouter.ai/api/v1",
+      "api_key_env": "OPENROUTER_API_KEY",
+      "litellm_prefix": "openrouter/",
+      "description": "Multi-provider AI gateway with free tier routing",
+      "enabled": true,
+      "supports_streaming": true,
+      "rate_limit": {
+        "requests_per_minute": 50
+      },
+      "api_key_configured": true
+    },
+    "ollama": {
+      "id": "ollama",
+      "name": "Ollama Local / Cloud",
+      "base_url": "http://localhost:11434",
+      "api_key_env": "OLLAMA_API_KEY",
+      "litellm_prefix": "ollama/",
+      "description": "Local offline or cloud Ollama runtime",
+      "enabled": true,
+      "supports_streaming": true,
+      "rate_limit": {
+        "requests_per_minute": 100
+      },
+      "api_key_configured": true
     }
   },
   "models": {
+    "gemini-flash-lite-latest": {
+      "id": "gemini-flash-lite-latest",
+      "name": "Gemini Flash-Lite Latest",
+      "provider_id": "google",
+      "litellm_model": "gemini/gemini-flash-lite-latest",
+      "context_length": 1048576,
+      "input_cost_per_token": 0.0,
+      "output_cost_per_token": 0.0,
+      "supports_functions": true,
+      "supports_vision": true,
+      "description": "Google's ultra-fast, high efficiency Flash-Lite model"
+    },
+    "gemini-3.8-flash": {
+      "id": "gemini-3.8-flash",
+      "name": "Gemini 3.8 Flash",
+      "provider_id": "google",
+      "litellm_model": "gemini/gemini-3.8-flash",
+      "context_length": 1048576,
+      "input_cost_per_token": 0.0,
+      "output_cost_per_token": 0.0,
+      "supports_functions": true,
+      "supports_vision": true,
+      "description": "Google's flagship Gemini 3.8 Flash model"
+    },
     "gemini-2.5-flash": {
       "id": "gemini-2.5-flash",
       "name": "Gemini 2.5 Flash",
       "provider_id": "google",
       "litellm_model": "gemini/gemini-2.5-flash",
       "context_length": 1048576,
-      "input_cost_per_token": 0.0000001875,
-      "output_cost_per_token": 0.00000075,
+      "input_cost_per_token": 0.0,
+      "output_cost_per_token": 0.0,
       "supports_functions": true,
       "supports_vision": true,
-      "description": "Google's fast, high-performance Gemini 2.5 Flash model"
+      "description": "Google's fast Gemini 2.5 Flash model"
     },
-    "gemini-2.5-pro": {
-      "id": "gemini-2.5-pro",
-      "name": "Gemini 2.5 Pro",
-      "provider_id": "google",
-      "litellm_model": "gemini/gemini-2.5-pro",
-      "context_length": 2097152,
-      "input_cost_per_token": 0.00000125,
-      "output_cost_per_token": 0.000005,
+    "minimax-m3.1-flash": {
+      "id": "minimax-m3.1-flash",
+      "name": "Minimax M3.1 Flash (NVIDIA NIM)",
+      "provider_id": "nvidia",
+      "litellm_model": "openai/minimaxai/minimax-m3.1-flash",
+      "context_length": 32768,
+      "input_cost_per_token": 0.0,
+      "output_cost_per_token": 0.0,
       "supports_functions": true,
-      "supports_vision": true,
-      "description": "Google's advanced reasoning Gemini 2.5 Pro model"
+      "supports_vision": false,
+      "description": "High-throughput intelligence served via NVIDIA NIM"
     },
-    "gemini-1.5-flash": {
-      "id": "gemini-1.5-flash",
-      "name": "Gemini 1.5 Flash",
-      "provider_id": "google",
-      "litellm_model": "gemini/gemini-1.5-flash",
-      "context_length": 1048576,
-      "input_cost_per_token": 0.000000075,
-      "output_cost_per_token": 0.0000003,
+    "allam-2-7b": {
+      "id": "allam-2-7b",
+      "name": "Allam 2 7B (Groq LPU)",
+      "provider_id": "groq",
+      "litellm_model": "groq/allam-2-7b",
+      "context_length": 8192,
+      "input_cost_per_token": 0.0,
+      "output_cost_per_token": 0.0,
       "supports_functions": true,
-      "supports_vision": true,
-      "description": "Google's fast and cost-efficient Gemini 1.5 Flash model"
+      "supports_vision": false,
+      "description": "Ultra low latency inference on Groq hardware"
     },
-    "gemini-1.5-pro": {
-      "id": "gemini-1.5-pro",
-      "name": "Gemini 1.5 Pro",
-      "provider_id": "google",
-      "litellm_model": "gemini/gemini-1.5-pro",
-      "context_length": 2097152,
-      "input_cost_per_token": 0.00000125,
-      "output_cost_per_token": 0.000005,
+    "ernie-5.5-flash-free": {
+      "id": "ernie-5.5-flash-free",
+      "name": "Ernie 5.5 Flash Free (OpenRouter)",
+      "provider_id": "openrouter",
+      "litellm_model": "openrouter/baidu/ernie-5.5-flash-preview:free",
+      "context_length": 32768,
+      "input_cost_per_token": 0.0,
+      "output_cost_per_token": 0.0,
+      "supports_functions": false,
+      "supports_vision": false,
+      "description": "Free high performance model on OpenRouter"
+    },
+    "freellmapi-llama-3.3-70b": {
+      "id": "freellmapi-llama-3.3-70b",
+      "name": "Llama 3.3 70B (FreeLLMAPI)",
+      "provider_id": "freellmapi",
+      "litellm_model": "openai/llama-3.3-70b",
+      "context_length": 131072,
+      "input_cost_per_token": 0.0,
+      "output_cost_per_token": 0.0,
       "supports_functions": true,
-      "supports_vision": true,
-      "description": "Google's multimodal reasoning Gemini 1.5 Pro model"
+      "supports_vision": false,
+      "description": "FreeLLMAPI Unified Router default model"
     }
   },
   "selection": {
     "main_provider": "google",
-    "main_model": "gemini-2.5-flash",
-    "fallback_provider": "google",
-    "fallback_model": "gemini-2.5-pro",
-    "research_provider": "google",
-    "research_model": "gemini-2.5-pro"
+    "main_model": "gemini-flash-lite-latest",
+    "fallback_provider": "nvidia",
+    "fallback_model": "minimax-m3.1-flash",
+    "research_provider": "groq",
+    "research_model": "allam-2-7b"
   },
-  "last_updated": "2026-08-17T09:00:00.000000"
+  "last_updated": "2026-11-29T17:55:00.000000"
 }
