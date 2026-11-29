@@ -68,10 +68,20 @@ class FreeLLMService:
     # Key rotation pointers for round-robin load distribution
     _gemini_key_idx: int = 0
     _nvidia_key_idx: int = 0
+    _llm_api_key_idx: int = 0
+
+    @classmethod
+    def get_llm_api_keys(cls) -> List[str]:
+        """Collect all comma-separated keys from the LLM_API_KEYS environment variable."""
+        raw = os.getenv("LLM_API_KEYS")
+        if not raw:
+            return []
+        keys = [k.strip() for k in raw.split(",") if k.strip()]
+        return keys
 
     @classmethod
     def get_gemini_keys(cls) -> List[str]:
-        """Collect all configured Gemini keys from pool variables."""
+        """Collect all configured Gemini keys from pool variables and LLM_API_KEYS."""
         keys: List[str] = []
         raw_keys = os.getenv("GEMINI_API_KEYS")
         if raw_keys:
@@ -83,11 +93,16 @@ class FreeLLMService:
         single = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
         if single and single.strip() and single.strip() not in keys:
             keys.insert(0, single.strip())
+        # Check LLM_API_KEYS for Gemini keys (or general keys)
+        for k in cls.get_llm_api_keys():
+            if not any(k.startswith(p) for p in ["gsk_", "sk-or-", "nvapi-"]):
+                if k not in keys:
+                    keys.append(k)
         return keys
 
     @classmethod
     def get_nvidia_keys(cls) -> List[str]:
-        """Collect all configured NVIDIA NIM keys from pool variables."""
+        """Collect all configured NVIDIA NIM keys from pool variables and LLM_API_KEYS."""
         keys: List[str] = []
         raw_keys = os.getenv("NVIDIA_API_KEYS")
         if raw_keys:
@@ -99,17 +114,36 @@ class FreeLLMService:
         single = os.getenv("NVIDIA_API_KEY")
         if single and single.strip() and single.strip() not in keys:
             keys.insert(0, single.strip())
+        # Check LLM_API_KEYS for NVIDIA keys
+        for k in cls.get_llm_api_keys():
+            if k.startswith("nvapi-") and k not in keys:
+                keys.append(k)
         return keys
 
     @classmethod
     def get_api_credentials(cls) -> Dict[str, Any]:
         """Retrieve all available API keys and configuration from environment."""
+        groq_key = os.getenv("GROQ_API_KEY")
+        if not groq_key:
+            for k in cls.get_llm_api_keys():
+                if k.startswith("gsk_"):
+                    groq_key = k
+                    break
+
+        openrouter_key = os.getenv("OPENROUTER_API_KEY")
+        if not openrouter_key:
+            for k in cls.get_llm_api_keys():
+                if k.startswith("sk-or-"):
+                    openrouter_key = k
+                    break
+
         return {
             "freellmapi": os.getenv("FREELLMAPI_KEY") or os.getenv("FREELLMAPI_API_KEY"),
             "freellmapi_base_url": os.getenv("FREELLMAPI_BASE_URL", "http://127.0.0.1:31415/v1"),
+            "llm_api_keys": cls.get_llm_api_keys(),
             "gemini_keys": cls.get_gemini_keys(),
-            "groq": os.getenv("GROQ_API_KEY"),
-            "openrouter": os.getenv("OPENROUTER_API_KEY"),
+            "groq": groq_key,
+            "openrouter": openrouter_key,
             "nvidia_keys": cls.get_nvidia_keys(),
             "nvidia_base_url": os.getenv("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1"),
             "ollama": os.getenv("OLLAMA_API_KEY"),
@@ -568,6 +602,50 @@ TOP CORRELATIONS:
         return None
 
     @classmethod
+    async def call_with_llm_api_keys(
+        cls,
+        user_query: str,
+        context: str
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Directly process user_query using comma-separated LLM_API_KEYS pool.
+        Automatically rotates and falls back to the next key on failure or 429 rate limit.
+        """
+        keys = cls.get_llm_api_keys()
+        if not keys:
+            return None
+
+        num_keys = len(keys)
+        start_idx = cls._llm_api_key_idx % num_keys
+
+        for offset in range(num_keys):
+            curr_idx = (start_idx + offset) % num_keys
+            key = keys[curr_idx]
+
+            try:
+                # Dispatch based on key signature
+                if key.startswith("gsk_"):
+                    res = await cls.call_groq(key, user_query, context)
+                elif key.startswith("nvapi-"):
+                    res = await cls.call_nvidia_nim([key], user_query, context)
+                elif key.startswith("sk-or-"):
+                    res = await cls.call_openrouter(key, user_query, context)
+                else:
+                    # Default: Google Gemini with key rotation
+                    res = await cls.call_gemini([key], user_query, context)
+
+                if res:
+                    cls._llm_api_key_idx = (curr_idx + 1) % num_keys
+                    logger.info(f"[LLM_API_KEYS] Successfully responded using key #{curr_idx+1}")
+                    return res
+                else:
+                    logger.warning(f"[LLM_API_KEYS] Key #{curr_idx+1} failed/exhausted. Rotating to next key in pool...")
+            except Exception as e:
+                logger.warning(f"[LLM_API_KEYS] Key #{curr_idx+1} raised error: {e}. Rotating to next key in pool...")
+
+        return None
+
+    @classmethod
     def clean_and_parse_json(cls, text: str) -> Optional[Dict[str, Any]]:
         """Clean markdown wrapping or JSON code blocks and parse."""
         cleaned = text.strip()
@@ -605,6 +683,14 @@ TOP CORRELATIONS:
         """
         creds = cls.get_api_credentials()
         context = cls.build_dataset_context(df, dataset_name=dataset_name)
+
+        # 0. Dedicated LLM_API_KEYS Pool with automatic 429 rate limit failover
+        llm_keys = cls.get_llm_api_keys()
+        if llm_keys:
+            logger.info(f"Attempting query with LLM_API_KEYS pool ({len(llm_keys)} keys)...")
+            res = await cls.call_with_llm_api_keys(user_query, context)
+            if res:
+                return res
 
         # 1. FreeLLMAPI Unified Router (Desktop or Docker)
         if creds["freellmapi"] and creds["freellmapi"].strip():

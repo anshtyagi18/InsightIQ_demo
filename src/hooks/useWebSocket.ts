@@ -72,9 +72,9 @@ interface ProgressData {
 }
 
 const getDefaultWebSocketUrl = (): string => {
-  if (typeof window === 'undefined') return 'ws://localhost:3000/api/v1/ws/connect';
+  if (typeof window === 'undefined') return 'ws://127.0.0.1:8000/api/v1/ws/connect';
   const backendUrl = (import.meta as any).env?.VITE_API_URL || (import.meta as any).env?.VITE_API_BASE_URL;
-  if (backendUrl) {
+  if (backendUrl && (backendUrl.startsWith('http://') || backendUrl.startsWith('https://'))) {
     return backendUrl.replace(/^https?:/, backendUrl.startsWith('https:') ? 'wss:' : 'ws:') + '/api/v1/ws/connect';
   }
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';

@@ -10,8 +10,8 @@ dev-debug.log
 node_modules/
 jspm_packages/
 
-# Production build artifacts
-dist/
+# Production build artifacts (dist tracked for zero-dependency Render serving)
+# dist/
 dist-ssr/
 build/
 *.local

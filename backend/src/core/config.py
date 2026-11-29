@@ -20,6 +20,9 @@ class Settings:
     # Database configuration (SQLite default)
     DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./insightiq.db")
     
+    # Unified LLM API Keys Pool (Render / Cloud environment variable)
+    LLM_API_KEYS: Optional[str] = os.getenv("LLM_API_KEYS")
+
     # AI configuration - FreeLLMAPI Unified Router
     FREELLMAPI_KEY: Optional[str] = os.getenv("FREELLMAPI_KEY") or os.getenv("FREELLMAPI_API_KEY")
     FREELLMAPI_BASE_URL: str = os.getenv("FREELLMAPI_BASE_URL", "http://127.0.0.1:31415/v1")
@@ -43,6 +46,13 @@ class Settings:
     # AI configuration (Ollama)
     OLLAMA_API_KEY: Optional[str] = os.getenv("OLLAMA_API_KEY")
     OLLAMA_BASE_URL: str = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+
+    @property
+    def llm_api_keys_list(self) -> list:
+        """Get all configured keys from LLM_API_KEYS as a list."""
+        if not self.LLM_API_KEYS:
+            return []
+        return [k.strip() for k in self.LLM_API_KEYS.split(",") if k.strip()]
 
     @property
     def gemini_keys_list(self) -> list:

@@ -18,9 +18,11 @@ except ImportError:
     print("⚠️ google.adk not available, loading mock...")
     import mock_google_adk
 
-from fastapi import FastAPI, WebSocket
+from fastapi import FastAPI, WebSocket, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from contextlib import asynccontextmanager
 import uvicorn
 from dotenv import load_dotenv
@@ -255,10 +257,18 @@ app.add_middleware(
     expose_headers=["*"]
 )
 
-# Basic health check endpoint
+# Dist path resolution for frontend static files
+dist_path = Path(__file__).resolve().parent.parent / "dist"
+if not dist_path.exists():
+    dist_path = Path("dist").resolve()
+
+# Basic health check and root endpoints
 @app.get("/")
 async def root():
-    """Root endpoint returning basic API information."""
+    """Root endpoint: serves compiled frontend SPA if available, or API status."""
+    index_file = dist_path / "index.html"
+    if index_file.exists():
+        return FileResponse(index_file)
     return {
         "message": "InsightIQ API", 
         "status": "running", 
@@ -276,29 +286,13 @@ async def root():
 
 @app.get("/health")
 async def health_check():
-    """Health check endpoint for monitoring and load balancers."""
-    return JSONResponse(
-        status_code=200,
-        content={
-            "status": "healthy",
-            "service": "insightiq-api",
-            "timestamp": "2024-01-01T00:00:00Z",  # Will be updated with actual timestamp
-            "components": {
-                "file_upload": "operational",
-                "adk_agents": "operational",
-                "dashboard_generation": "operational",
-                "export_service": "operational",
-                "authentication": "operational",
-                "database": "pending",  # To be implemented
-                "storage": "pending"    # To be implemented
-            }
-        }
-    )
+    """Health check endpoint for Render, load balancers, and monitoring."""
+    return {"status": "ok"}
 
 @app.get("/api/health")
 async def api_health_check():
     """API health check endpoint for frontend compatibility."""
-    return await health_check()
+    return {"status": "ok"}
 
 # Include routers
 app.include_router(analytics_state.router, prefix="/api/v1")  # Analytics state management for frontend
@@ -437,6 +431,27 @@ async def main_websocket_direct_test(websocket: WebSocket):
     except Exception as e:
         logger.error(f"Main WebSocket direct-test failed: {e}")
         # Optionally: raise
+
+# Configure frontend static file serving & SPA catch-all route
+if dist_path.exists():
+    logger.info(f"Serving frontend static files from: {dist_path}")
+    for sub in ["assets", "js", "css"]:
+        sub_dir = dist_path / sub
+        if sub_dir.exists():
+            app.mount(f"/{sub}", StaticFiles(directory=str(sub_dir)), name=f"static_{sub}")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_spa_fallback(full_path: str):
+        # Do not intercept API, health, docs, or WebSocket endpoints
+        if full_path.startswith(("api/", "health", "docs", "redoc", "openapi.json", "ws-test")):
+            raise HTTPException(status_code=404, detail="Endpoint not found")
+        file_path = dist_path / full_path
+        if file_path.is_file():
+            return FileResponse(file_path)
+        index_file = dist_path / "index.html"
+        if index_file.exists():
+            return FileResponse(index_file)
+        raise HTTPException(status_code=404, detail="Page not found")
 
 if __name__ == "__main__":
     # Development server configuration
