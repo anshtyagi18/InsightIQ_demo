@@ -456,7 +456,7 @@ if dist_path.exists():
 if __name__ == "__main__":
     # Development server configuration
     host = os.getenv("API_HOST", "0.0.0.0")
-    port = int(os.getenv("API_PORT", 8001))
+    port = int(os.getenv("PORT", os.getenv("API_PORT", 8000)))
     # Disable reload to prevent constant server restarts and improve performance
     reload = False  # os.getenv("API_RELOAD", "true").lower() == "true"
     

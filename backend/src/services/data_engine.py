@@ -97,14 +97,19 @@ class DataEngine:
     def parse_file(content: bytes, filename: str) -> pd.DataFrame:
         """Parse raw file bytes into a clean Pandas DataFrame."""
         lower_name = filename.lower()
+        missing_placeholders = ["", " ", "N/A", "NA", "na", "null", "NULL", "none", "None", "NaN", "nan", "-", "--", "#N/A", "#VALUE!", "?", "missing", "n/a"]
+        
         if lower_name.endswith('.csv'):
             # Detect separator or fallback cleanly
             try:
-                df = pd.read_csv(io.BytesIO(content), encoding='utf-8')
-            except UnicodeDecodeError:
-                df = pd.read_csv(io.BytesIO(content), encoding='latin1')
+                df = pd.read_csv(io.BytesIO(content), encoding='utf-8', na_values=missing_placeholders, sep=None, engine='python')
+            except Exception:
+                try:
+                    df = pd.read_csv(io.BytesIO(content), encoding='latin1', na_values=missing_placeholders)
+                except Exception:
+                    df = pd.read_csv(io.BytesIO(content))
         elif lower_name.endswith(('.xlsx', '.xls')):
-            df = pd.read_excel(io.BytesIO(content))
+            df = pd.read_excel(io.BytesIO(content), na_values=missing_placeholders)
         elif lower_name.endswith('.json'):
             try:
                 df = pd.read_json(io.BytesIO(content))
@@ -124,8 +129,20 @@ class DataEngine:
         else:
             raise ValueError(f"Unsupported file format: {filename}. Supported formats: .csv, .xlsx, .xls, .json")
 
-        # Sanitize column names: strip whitespace, replace newline characters
-        df.columns = [str(c).strip().replace('\n', ' ') for c in df.columns]
+        # Sanitize column names: strip whitespace, replace newline characters, deduplicate
+        clean_cols = []
+        col_counts: Dict[str, int] = {}
+        for idx, c in enumerate(df.columns):
+            name = str(c).strip().replace('\n', ' ').replace('\r', '')
+            if not name or name.lower().startswith('unnamed:'):
+                name = f"Column_{idx+1}"
+            if name in col_counts:
+                col_counts[name] += 1
+                name = f"{name}_{col_counts[name]}"
+            else:
+                col_counts[name] = 0
+            clean_cols.append(name)
+        df.columns = clean_cols
         return df
 
     @classmethod
@@ -370,9 +387,11 @@ class DataEngine:
             "total_cols": total_cols,
             "total_cells": total_cells,
             "missing_cells": total_missing_cells,
-            "missing_rate": round(missing_rate * 100, 2),
+            "missing_rate": round(missing_rate, 4),
+            "missing_pct": round(missing_rate * 100, 2),
             "duplicate_rows": duplicate_rows,
-            "duplicate_rate": round(duplicate_rate * 100, 2),
+            "duplicate_rate": round(duplicate_rate, 4),
+            "duplicate_pct": round(duplicate_rate * 100, 2),
             "outlier_count": outlier_count_total,
             "health_score": health_score,
             "columns": columns_profile,
@@ -404,6 +423,13 @@ class DataEngine:
         cleaned_df = df.copy()
         audit_msg = ""
 
+        # Pre-process: Standardize messy string placeholders to true NaNs and strip whitespace
+        missing_placeholders = ["", " ", "N/A", "NA", "na", "null", "NULL", "none", "None", "NaN", "nan", "-", "--", "#N/A", "#VALUE!", "?", "missing", "n/a"]
+        for col in cleaned_df.columns:
+            if cleaned_df[col].dtype == object:
+                cleaned_df[col] = cleaned_df[col].apply(lambda x: x.strip() if isinstance(x, str) else x)
+                cleaned_df[col] = cleaned_df[col].replace(missing_placeholders, np.nan)
+
         before_rows, before_cols = cleaned_df.shape
         before_nulls = int(cleaned_df.isna().sum().sum())
 
@@ -426,18 +452,20 @@ class DataEngine:
                 elif pd.api.types.is_numeric_dtype(cleaned_df[col]):
                     if strategy == "mean":
                         m = cleaned_df[col].mean()
-                        cleaned_df[col] = cleaned_df[col].fillna(m)
+                        cleaned_df[col] = cleaned_df[col].fillna(m if pd.notna(m) else 0)
                     elif strategy == "mode":
                         mode_s = cleaned_df[col].mode()
-                        if not mode_s.empty:
-                            cleaned_df[col] = cleaned_df[col].fillna(mode_s[0])
+                        cleaned_df[col] = cleaned_df[col].fillna(mode_s[0] if not mode_s.empty else 0)
                     else:  # median
                         med = cleaned_df[col].median()
-                        cleaned_df[col] = cleaned_df[col].fillna(med)
+                        cleaned_df[col] = cleaned_df[col].fillna(med if pd.notna(med) else 0)
+                    imputed_count += col_nulls
+                elif pd.api.types.is_datetime64_any_dtype(cleaned_df[col]):
+                    cleaned_df[col] = cleaned_df[col].ffill().bfill()
                     imputed_count += col_nulls
                 else:
                     # Categorical / string mode
-                    mode_s = cleaned_df[col].mode()
+                    mode_s = cleaned_df[col].dropna().mode()
                     if not mode_s.empty:
                         cleaned_df[col] = cleaned_df[col].fillna(mode_s[0])
                     else:
@@ -450,15 +478,15 @@ class DataEngine:
             columns = params.get("columns")
             if columns:
                 valid_cols = [c for c in columns if c in cleaned_df.columns]
-                cleaned_df = cleaned_df.dropna(subset=valid_cols)
+                cleaned_df = cleaned_df.dropna(subset=valid_cols).reset_index(drop=True)
             else:
-                cleaned_df = cleaned_df.dropna()
+                cleaned_df = cleaned_df.dropna().reset_index(drop=True)
 
             rows_dropped = before_rows - len(cleaned_df)
             audit_msg = f"Dropped {rows_dropped} rows containing null values."
 
         elif action in ["remove_duplicates", "drop_duplicates"]:
-            cleaned_df = cleaned_df.drop_duplicates()
+            cleaned_df = cleaned_df.drop_duplicates(keep='first').reset_index(drop=True)
             dups_removed = before_rows - len(cleaned_df)
             audit_msg = f"Removed {dups_removed} duplicate rows."
 
@@ -541,53 +569,69 @@ class DataEngine:
             audit_msg = f"Coerced data types for {type_conversions} columns (normalized dates, currency, percentages, and numbers)."
 
         elif action == "auto_clean":
-            # 1. Deduplicate
-            cleaned_df = cleaned_df.drop_duplicates()
-            dups_removed = before_rows - len(cleaned_df)
+            # 1. Clean string values & standardize nulls
+            missing_placeholders = ["", " ", "N/A", "NA", "na", "null", "NULL", "none", "None", "NaN", "nan", "-", "--", "#N/A", "#VALUE!", "?", "missing", "n/a"]
+            for col in cleaned_df.columns:
+                if cleaned_df[col].dtype == object:
+                    cleaned_df[col] = cleaned_df[col].apply(lambda x: x.strip() if isinstance(x, str) else x)
+                    cleaned_df[col] = cleaned_df[col].replace(missing_placeholders, np.nan)
 
-            # 2. Type coercion
+            # 2. Drop completely empty rows and columns
+            cleaned_df = cleaned_df.dropna(how='all')
+            cleaned_df = cleaned_df.dropna(how='all', axis=1)
+
+            # 3. Deduplicate
+            before_dedup = len(cleaned_df)
+            cleaned_df = cleaned_df.drop_duplicates(keep='first').reset_index(drop=True)
+            dups_removed = before_dedup - len(cleaned_df)
+
+            # 4. Type coercion (Currency, Percent, Dates)
             type_conversions = 0
             for col in cleaned_df.columns:
                 if cleaned_df[col].dtype == 'object':
-                    # Numeric strip
+                    # Numeric / Currency / Percent strip
                     try:
-                        s_str = cleaned_df[col].astype(str).str.replace(r'[\$,]', '', regex=True)
+                        s_str = cleaned_df[col].astype(str).str.replace(r'[\$,€£₹% ]', '', regex=True)
                         conv = pd.to_numeric(s_str, errors='coerce')
-                        if conv.notna().sum() / max(1, len(cleaned_df[col].dropna())) > 0.85:
+                        if conv.notna().sum() / max(1, len(cleaned_df[col].dropna())) > 0.8:
                             cleaned_df[col] = conv
                             type_conversions += 1
                             continue
                     except Exception:
                         pass
-                    # Date
+                    # Date normalization
                     try:
                         conv_date = pd.to_datetime(cleaned_df[col], errors='coerce')
-                        if conv_date.notna().sum() / max(1, len(cleaned_df[col].dropna())) > 0.85:
+                        if conv_date.notna().sum() / max(1, len(cleaned_df[col].dropna())) > 0.8:
                             cleaned_df[col] = conv_date
                             type_conversions += 1
+                            continue
                     except Exception:
                         pass
 
-            # 3. Impute missing values (median for numeric, mode for categorical)
+            # 5. Impute missing values (median for numeric, mode for categorical, ffill for dates)
             imputed_count = 0
             for col in cleaned_df.columns:
                 col_nulls = int(cleaned_df[col].isna().sum())
                 if col_nulls > 0:
-                    # If >70% null, drop column
-                    if col_nulls / len(cleaned_df) > 0.7:
+                    # If >85% null in large dataset, drop column
+                    if len(cleaned_df) > 50 and col_nulls / len(cleaned_df) > 0.85:
                         cleaned_df = cleaned_df.drop(columns=[col])
                         continue
                     if pd.api.types.is_numeric_dtype(cleaned_df[col]):
-                        cleaned_df[col] = cleaned_df[col].fillna(cleaned_df[col].median())
+                        med = cleaned_df[col].median()
+                        cleaned_df[col] = cleaned_df[col].fillna(med if pd.notna(med) else 0)
+                    elif pd.api.types.is_datetime64_any_dtype(cleaned_df[col]):
+                        cleaned_df[col] = cleaned_df[col].ffill().bfill()
                     else:
-                        m = cleaned_df[col].mode()
+                        m = cleaned_df[col].dropna().mode()
                         cleaned_df[col] = cleaned_df[col].fillna(m[0] if not m.empty else "Unknown")
                     imputed_count += col_nulls
 
-            after_nulls = int(cleaned_df.isna().sum().sum())
+            cleaned_df = cleaned_df.reset_index(drop=True)
             audit_msg = (
-                f"Auto-Clean complete: Removed {dups_removed} duplicates, "
-                f"imputed {imputed_count} nulls, and updated {type_conversions} column types."
+                f"Auto-Clean complete: Stripped {dups_removed} duplicates, "
+                f"imputed {imputed_count} null cells, and normalized {type_conversions} column types."
             )
 
         else:

@@ -72,11 +72,17 @@ class FreeLLMService:
 
     @classmethod
     def get_llm_api_keys(cls) -> List[str]:
-        """Collect all comma-separated keys from the LLM_API_KEYS environment variable."""
+        """Collect all comma-separated keys from LLM_API_KEYS without duplicates."""
         raw = os.getenv("LLM_API_KEYS")
         if not raw:
             return []
-        keys = [k.strip() for k in raw.split(",") if k.strip()]
+        seen = set()
+        keys = []
+        for k in raw.split(","):
+            clean_k = k.strip()
+            if clean_k and clean_k not in seen:
+                seen.add(clean_k)
+                keys.append(clean_k)
         return keys
 
     @classmethod

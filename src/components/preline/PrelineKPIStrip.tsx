@@ -38,9 +38,14 @@ export const PrelineKPIStrip: React.FC<KPIData> = ({
 }) => {
   const totalRows = profile ? profile.total_rows : 1012;
   const totalCols = profile ? profile.total_cols : 10;
-  const missingCells = profile ? profile.missing_cells : 1;
+  const missingCells = profile ? profile.missing_cells : 0;
   const duplicateRows = profile ? profile.duplicate_rows : 0;
   const healthScore = profile ? profile.health_score : 92;
+
+  // Mathematically accurate percentages directly calculated from row/col counts
+  const totalCells = totalRows * totalCols || 1;
+  const missingRatePct = missingCells > 0 ? (missingCells / totalCells) * 100 : 0;
+  const duplicateRatePct = duplicateRows > 0 ? (duplicateRows / (totalRows || 1)) * 100 : 0;
 
   const segments = [
     {
@@ -51,6 +56,7 @@ export const PrelineKPIStrip: React.FC<KPIData> = ({
       subtext: profile ? `${profile.dataset_name}` : "Active entries",
       statusText: `${healthScore}% Health`,
       isPositive: healthScore >= 80,
+      hint: "Click to view all records",
       action: null,
     },
     {
@@ -61,6 +67,7 @@ export const PrelineKPIStrip: React.FC<KPIData> = ({
       subtext: profile ? `${profile.columns.filter(c => c.type === 'numeric').length} numeric, ${profile.columns.filter(c => c.type !== 'numeric').length} categorical` : "10 columns typed",
       statusText: "100% Inferred",
       isPositive: true,
+      hint: "Click to inspect schema",
       action: null,
     },
     {
@@ -68,9 +75,10 @@ export const PrelineKPIStrip: React.FC<KPIData> = ({
       icon: AlertCircle,
       label: "Missing Values",
       value: missingCells.toLocaleString(),
-      subtext: missingCells === 0 ? "Zero null records" : `${((profile?.missing_rate || 0.001) * 100).toFixed(1)}% missingness`,
+      subtext: missingCells === 0 ? "Zero null records" : `${missingRatePct < 0.1 ? missingRatePct.toFixed(2) : missingRatePct.toFixed(1)}% missingness`,
       statusText: missingCells === 0 ? "Cleaned" : "Action Required",
       isPositive: missingCells === 0,
+      hint: missingCells > 0 ? "Click to filter missing" : "Dataset complete",
       action: missingCells > 0 && onFixMissing ? {
         label: "Fix Missing",
         onClick: (e: React.MouseEvent) => {
@@ -84,9 +92,10 @@ export const PrelineKPIStrip: React.FC<KPIData> = ({
       icon: CopyCheck,
       label: "Duplicate Rows",
       value: duplicateRows.toLocaleString(),
-      subtext: duplicateRows === 0 ? "Unique dataset" : `${((profile?.duplicate_rate || 0) * 100).toFixed(1)}% duplicates`,
+      subtext: duplicateRows === 0 ? "Unique dataset" : `${duplicateRatePct < 0.1 ? duplicateRatePct.toFixed(2) : duplicateRatePct.toFixed(1)}% duplicates`,
       statusText: duplicateRows === 0 ? "Deduplicated" : "Action Required",
       isPositive: duplicateRows === 0,
+      hint: duplicateRows > 0 ? "Click to filter duplicates" : "All rows unique",
       action: duplicateRows > 0 && onRemoveDuplicates ? {
         label: "Deduplicate",
         onClick: (e: React.MouseEvent) => {
@@ -152,8 +161,8 @@ export const PrelineKPIStrip: React.FC<KPIData> = ({
                 </p>
               </div>
 
-              {/* Action Button if Remediation Needed */}
-              {seg.action && (
+              {/* Action Button if Remediation Needed, or Click Filter Hint */}
+              {seg.action ? (
                 <div className="mt-3 pt-2.5 border-t border-[#27272a]/60 flex items-center justify-between">
                   <button
                     onClick={seg.action.onClick}
@@ -167,7 +176,20 @@ export const PrelineKPIStrip: React.FC<KPIData> = ({
                     )}
                     <span>{seg.action.label}</span>
                   </button>
-                  <span className="text-[11px] text-zinc-400 font-medium">1-Click Fix</span>
+                  <span className="text-[11px] text-zinc-400 font-medium">{seg.hint || "1-Click Fix"}</span>
+                </div>
+              ) : (
+                <div className="mt-3 pt-2.5 border-t border-[#27272a]/40 flex items-center justify-between text-[11px]">
+                  <span className={isActive ? 'text-blue-400 font-medium' : 'text-zinc-500'}>
+                    {seg.hint}
+                  </span>
+                  <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                    isActive 
+                      ? 'bg-blue-600/20 text-blue-300 border border-blue-500/30' 
+                      : 'bg-[#18181f] text-zinc-500 border border-[#27272a]'
+                  }`}>
+                    {isActive ? 'Active' : 'Filter'}
+                  </span>
                 </div>
               )}
             </div>
