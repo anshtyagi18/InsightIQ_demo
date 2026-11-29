@@ -1,52 +1,39 @@
 @echo off
-setlocal enabledelayedexpansion
-title InsightIQ - Full Platform Launcher (ANSH)
-color 0B
+title InsightIQ Analytics - Full Stack Launcher
+color 0A
 
+echo.
 echo ================================================================================
-echo               INSIGHTIQ - AUTONOMOUS DATA INTELLIGENCE PLATFORM
-echo                           LAUNCHER BY ANSH
+echo              INSIGHTIQ ANALYTICS - SECURE LAUNCH SYSTEM
 echo ================================================================================
 echo.
 
-:: 1. Terminate any previous orphaned cloudflared instances
-echo [*] Cleaning up previous tunnel instances...
-taskkill /F /IM cloudflared.exe >nul 2>&1
+:: Navigate to project root
+cd /d "%~dp0"
 
-:: 2. Flush local DNS cache
-echo [*] Refreshing DNS cache...
-ipconfig /flushdns >nul 2>&1
+echo [1/4] Starting Python Backend (FastAPI) on port 8000...
+start "InsightIQ Backend" /min cmd /c "cd /d "%~dp0backend" && python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload 2>&1 | tee "%~dp0backend\backend.log""
 
-:: 3. Verify Python availability
-python --version >nul 2>&1
-if %ERRORLEVEL% NEQ 0 (
-    echo [ERROR] Python is not found in your system PATH!
-    echo Please install Python 3.10+ and ensure it is added to your PATH.
-    echo.
-    pause
-    exit /b 1
-)
+timeout /t 3 /nobreak >nul
 
-:: 4. Verify Node.js / npm availability
-call npm.cmd -v >nul 2>&1
-if %ERRORLEVEL% NEQ 0 (
-    echo [ERROR] Node.js / npm is not found in your system PATH!
-    echo Please install Node.js 18+ from https://nodejs.org/
-    echo.
-    pause
-    exit /b 1
-)
+echo [2/4] Starting Vite Frontend Dev Server on port 3000...
+start "InsightIQ Frontend" /min cmd /c "cd /d "%~dp0" && npm.cmd run dev 2>&1 | tee "%~dp0frontend.log""
 
-:: 5. Start Backend in a dedicated window
-echo [*] Starting FastAPI Backend on http://localhost:8000 ...
-start "InsightIQ Backend (FastAPI)" cmd /k "cd /d "%~dp0backend" && python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
+echo [3/4] Waiting for servers to initialize (8 seconds)...
+timeout /t 8 /nobreak >nul
 
-:: 6. Start Frontend in a dedicated window
-echo [*] Starting Vite Frontend on http://localhost:3000 ...
-start "InsightIQ Frontend (Vite)" cmd /k "cd /d "%~dp0" && call npm.cmd run dev"
+echo [4/4] Launching Cloudflare Secure Tunnel...
+start "InsightIQ Tunnel" powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tunnel\run_tunnel.ps1"
 
-:: 7. Launch Cloudflare Tunnel and establish verified live connection
-echo [*] Initializing Cloudflare Tunnel and verifying live route...
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tunnel\run_tunnel.ps1"
+echo.
+echo ================================================================================
+echo   Both servers started! Cloudflare tunnel window will show the LIVE PUBLIC URL.
+echo   - Backend logs : %~dp0backend\backend.log
+echo   - Frontend logs: %~dp0frontend.log
+echo   - Tunnel logs  : %~dp0tunnel\tunnel.log
+echo.
+echo   Press any key to open local dashboard (http://localhost:3000)
+echo ================================================================================
+pause >nul
 
-pause
+start "" "http://localhost:3000"

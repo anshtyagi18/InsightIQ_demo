@@ -21,8 +21,7 @@ import {
 import { PrelineTopHeader } from './PrelineTopHeader';
 import { PrelineDoubleSidebar } from './PrelineDoubleSidebar';
 import { PrelineKPIStrip } from './PrelineKPIStrip';
-import { PrelineWorldMap } from './PrelineWorldMap';
-import { PrelineCountryTable, DEFAULT_COUNTRIES } from './PrelineCountryTable';
+// PrelineWorldMap and PrelineCountryTable removed — hardcoded country data replaced by real dataset charts
 import { PrelineAnalyticsChart } from './PrelineAnalyticsChart';
 import { PrelineDataGrid } from './PrelineDataGrid';
 import { PrelineCopilotDrawer } from './PrelineCopilotDrawer';
@@ -80,7 +79,6 @@ const DEFAULT_FALLBACK_PROFILE: DatasetProfile = {
 export const PrelineDashboard: React.FC = () => {
   // Navigation & UI States
   const [activeView, setActiveView] = useState('overview');
-  const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
   const [activeSegment, setActiveSegment] = useState(0);
   const [isCopilotOpen, setIsCopilotOpen] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -242,16 +240,6 @@ export const PrelineDashboard: React.FC = () => {
     setShowExportModal(false);
   }, [profile]);
 
-  // Handle country click toggle
-  const handleCountryToggle = (country: string) => {
-    if (selectedCountry === country) {
-      setSelectedCountry(null);
-    } else {
-      setSelectedCountry(country);
-      toast.info(`Filtering data for ${country}`);
-    }
-  };
-
   return (
     <div className="h-screen w-screen flex flex-col bg-[#09090b] text-zinc-100 overflow-hidden font-sans">
       {/* 1. TOP HEADER - Pure Smooth Z-Black / Crisp Light */}
@@ -354,27 +342,6 @@ export const PrelineDashboard: React.FC = () => {
                 onRemoveDuplicates={handleRemoveDuplicates}
                 isCleaning={isLoading}
               />
-
-              {/* 4. WORLD MAP & COUNTRY TABLE SECTION - Smooth Z-Black with crisp separator */}
-              <div className="bg-[#0e0e11] rounded-xl border border-[#27272a] p-6 shadow-xs transition-colors">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                  {/* Left Map (Col 7) */}
-                  <div className="lg:col-span-7 flex flex-col justify-center">
-                    <PrelineWorldMap
-                      selectedCountry={selectedCountry}
-                      onSelectCountry={handleCountryToggle}
-                    />
-                  </div>
-
-                  {/* Right Country Table (Col 5) */}
-                  <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-[#27272a] pt-6 lg:pt-0 lg:pl-8">
-                    <PrelineCountryTable
-                      selectedCountry={selectedCountry}
-                      onSelectCountry={handleCountryToggle}
-                    />
-                  </div>
-                </div>
-              </div>
 
               {/* 5. GROWTH TIMELINE CHART & AUTO-CLEAN CARD ROW */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -487,17 +454,6 @@ export const PrelineDashboard: React.FC = () => {
                         <h3 className="text-base font-bold text-zinc-100">
                           Live Data Inspector
                         </h3>
-                        {selectedCountry && (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium bg-blue-600/15 text-blue-400 px-2 py-0.5 rounded-full border border-blue-500/30">
-                            Country: {selectedCountry}
-                            <button
-                              onClick={() => setSelectedCountry(null)}
-                              className="hover:text-blue-200 ml-1"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          </span>
-                        )}
                       </div>
                       <p className="text-xs text-zinc-400">
                         Sorted and filtered directly with your active dataset
@@ -510,7 +466,6 @@ export const PrelineDashboard: React.FC = () => {
                     columns={profile.columns}
                     totalRows={profile.total_rows}
                     onExportCsv={() => handleExport('csv')}
-                    filterQuery={selectedCountry}
                   />
                 </div>
               )}

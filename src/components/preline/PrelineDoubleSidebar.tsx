@@ -47,8 +47,8 @@ export const PrelineDoubleSidebar: React.FC<PrelineDoubleSidebarProps> = ({
 
   return (
     <div className="flex h-full select-none">
-      {/* 1. SLIM ICON RAIL (64px) - Pure Smooth Z-Black */}
-      <aside className="w-16 h-full bg-[#09090b] border-r border-[#27272a] flex flex-col items-center justify-between py-3.5 z-20">
+      {/* 1. SLIM ICON RAIL (80px) - Pure Smooth Z-Black */}
+      <aside className="w-20 h-full bg-[#09090b] border-r border-[#27272a] flex flex-col items-center justify-between py-3.5 z-20">
         {/* Top: Stylized Logo - "I" for InsightIQ Analytics */}
         <div className="flex flex-col items-center gap-6">
           <div 
@@ -59,12 +59,12 @@ export const PrelineDoubleSidebar: React.FC<PrelineDoubleSidebarProps> = ({
             <span className="font-sans font-black text-lg tracking-tight">I</span>
           </div>
 
-          {/* Navigation Icons Stack */}
-          <nav className="flex flex-col items-center gap-2">
+          {/* Navigation Icons Stack — with label text below each icon */}
+          <nav className="flex flex-col items-center gap-1">
             {/* 1. Overview */}
             <button
               onClick={() => onSelectView('overview')}
-              className={`p-2.5 rounded-xl transition-all ${
+              className={`flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all w-14 ${
                 activeView === 'overview'
                   ? 'bg-blue-600/15 text-blue-400 border border-blue-500/20'
                   : 'text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b]'
@@ -72,12 +72,13 @@ export const PrelineDoubleSidebar: React.FC<PrelineDoubleSidebarProps> = ({
               title="Overview"
             >
               <Home className="w-5 h-5" />
+              <span className="text-[9px] font-medium leading-tight text-center">Home</span>
             </button>
 
             {/* 2. InsightIQ Analytics 3-Rail Studio */}
             <button
               onClick={() => onSelectView('workspace')}
-              className={`p-2.5 rounded-xl transition-all ${
+              className={`flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all w-14 ${
                 activeView === 'workspace'
                   ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-500/30'
                   : 'text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b]'
@@ -85,12 +86,13 @@ export const PrelineDoubleSidebar: React.FC<PrelineDoubleSidebarProps> = ({
               title="InsightIQ Analytics Studio (3-Rail Workspace)"
             >
               <Layout className="w-5 h-5 text-indigo-400" />
+              <span className="text-[9px] font-medium leading-tight text-center">Studio</span>
             </button>
 
             {/* 3. Visitors */}
             <button
               onClick={() => onSelectView('visitors')}
-              className={`p-2.5 rounded-xl transition-all ${
+              className={`flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all w-14 ${
                 activeView === 'visitors'
                   ? 'bg-blue-600/15 text-blue-400 border border-blue-500/20'
                   : 'text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b]'
@@ -98,12 +100,13 @@ export const PrelineDoubleSidebar: React.FC<PrelineDoubleSidebarProps> = ({
               title="Visitors / Demographics"
             >
               <Users className="w-5 h-5" />
+              <span className="text-[9px] font-medium leading-tight text-center">Visitors</span>
             </button>
 
-            {/* 3. AI Copilot */}
+            {/* 4. AI Copilot */}
             <button
               onClick={onOpenCopilot}
-              className={`p-2.5 rounded-xl transition-all ${
+              className={`flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all w-14 ${
                 activeView === 'copilot'
                   ? 'bg-blue-600/15 text-blue-400 border border-blue-500/20'
                   : 'text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b]'
@@ -111,12 +114,13 @@ export const PrelineDoubleSidebar: React.FC<PrelineDoubleSidebarProps> = ({
               title="AI Copilot"
             >
               <Sparkles className="w-5 h-5 text-indigo-400" />
+              <span className="text-[9px] font-medium leading-tight text-center">Copilot</span>
             </button>
 
-            {/* 4. Quality Audit / Incidents */}
+            {/* 5. Quality Audit / Incidents */}
             <button
               onClick={() => onSelectView('incidents')}
-              className={`p-2.5 rounded-xl transition-all ${
+              className={`flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all w-14 ${
                 activeView === 'incidents'
                   ? 'bg-blue-600/15 text-blue-400 border border-blue-500/20'
                   : 'text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b]'
@@ -124,21 +128,23 @@ export const PrelineDoubleSidebar: React.FC<PrelineDoubleSidebarProps> = ({
               title="Data Quality Audit"
             >
               <CheckCircle className="w-5 h-5" />
+              <span className="text-[9px] font-medium leading-tight text-center">Quality</span>
             </button>
 
-            {/* 5. Ingestion / Upload */}
+            {/* 6. Upload Dataset */}
             <button
               onClick={onOpenUpload}
-              className="p-2.5 rounded-xl text-zinc-400 hover:text-blue-400 hover:bg-[#18181b] transition-all"
+              className="flex flex-col items-center gap-0.5 p-2 rounded-xl text-zinc-400 hover:text-blue-400 hover:bg-[#18181b] transition-all w-14"
               title="Upload Dataset"
             >
               <ArrowUpCircle className="w-5 h-5" />
+              <span className="text-[9px] font-medium leading-tight text-center">Upload</span>
             </button>
 
-            {/* 6. Empty Contents View */}
+            {/* 7. Empty Contents View */}
             <button
               onClick={() => onSelectView('empty')}
-              className={`p-2.5 rounded-xl transition-all ${
+              className={`flex flex-col items-center gap-0.5 p-2 rounded-xl transition-all w-14 ${
                 activeView === 'empty'
                   ? 'bg-blue-600/15 text-blue-400 border border-blue-500/20'
                   : 'text-zinc-400 hover:text-zinc-100 hover:bg-[#18181b]'
@@ -146,6 +152,7 @@ export const PrelineDoubleSidebar: React.FC<PrelineDoubleSidebarProps> = ({
               title="Empty State View"
             >
               <Plug className="w-5 h-5" />
+              <span className="text-[9px] font-medium leading-tight text-center">Connect</span>
             </button>
           </nav>
         </div>
