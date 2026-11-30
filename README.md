@@ -1,4 +1,4 @@
-# Insightia — Production-Ready AI Data Analytics Platform
+# InsightIQ — Production-Ready AI Data Analytics Platform
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/React-18.3-61DAFB.svg?logo=react&logoColor=black)](https://react.dev)
@@ -7,13 +7,19 @@
 [![Pandas](https://img.shields.io/badge/Pandas-2.2+-150458.svg?logo=pandas&logoColor=white)](https://pandas.pydata.org)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg?logo=docker&logoColor=white)](https://www.docker.com)
 
-**Insightia** is an enterprise-grade, clean, "no-slop" data analytics and natural language intelligence platform. It transforms raw business datasets (CSV, Excel, JSON) into high-density interactive dashboards, automated EDA profiles, and grounded conversational intelligence.
+**InsightIQ** is an enterprise-grade, clean, "no-slop" data analytics and natural language intelligence platform. It transforms raw business datasets (CSV, Excel, JSON) into high-density interactive dashboards, automated EDA profiles, and grounded conversational intelligence.
+
+---
+
+## 📸 Platform Dashboard Preview
+
+![InsightIQ Analytics Dashboard](docs/dashboard-preview.png)
 
 ---
 
 ## 🏛️ System Architecture & Reference Matrix
 
-Insightia was engineered using optimal tooling from the reference architecture:
+InsightIQ was engineered using optimal tooling from the reference architecture:
 
 | System Layer | Selected Technology | Purpose & Capabilities |
 | :--- | :--- | :--- |
